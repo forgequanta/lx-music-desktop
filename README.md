@@ -32,6 +32,83 @@
 
 <p align="center">一个基于 Electron & Vue 开发的音乐软件</p>
 
+## LoongArch / loong64 打包（本分支新增）
+
+> 本节说明如何在 loongarch64 机器上从源码打出 loong64 安装包。上游 Electron 不提供 loong64 二进制，本分支使用社区移植版 [darkyzhou/electron-loong64](https://github.com/darkyzhou/electron-loong64) 和 loong64 版 [LoongDotJS/electron-builder](https://github.com/LoongDotJS/electron-builder)。
+
+### 环境要求
+
+- loongarch64（loong64）机器，glibc >= 2.38（新世界 LoongArch）
+- Node.js >= 22、npm >= 8.5.2、git
+- `curl`、`unzip`；生成 `.deb` 还需要 `dpkg-deb`
+- 若需自行编译 `better-sqlite3`：Python 3、`make`、`g++`
+- 国内网络环境建议先设置代理，例如 `export HTTPS_PROXY=http://127.0.0.1:7897`（`curl` 和 `@electron/get` 都会读取它；不要使用上游 `up` / `dp` 脚本里写死的 `127.0.0.1:2081`）
+
+### 一键打包
+
+在仓库根目录执行（推荐）：
+
+```bash
+./build-loong64.sh
+# 或：npm run build:loong64
+```
+
+脚本会一次完成：检查环境 → 安装依赖与 loong64 Electron 43.7.7 → 编译源码 → 生成 tar.xz / deb / AppImage → 校验架构。它读取环境变量 `HTTPS_PROXY` / `HTTP_PROXY`，不会使用上游写死的 `127.0.0.1:2081`。
+
+重复打包、依赖没变时可以跳过安装步骤：
+
+```bash
+./build-loong64.sh --skip-install
+```
+
+等价的手动步骤（脚本内部执行的就是这两条）：
+
+```bash
+npm run install:loong64    # 安装依赖，下载并解压 loong64 Electron，安装原生模块
+npm run pack:linux:loong64 # 编译源码，并依次生成 tar.xz / deb / AppImage
+```
+
+`install:loong64` 只在首次（没有 `node_modules/.package-lock.json`）时安装 npm 依赖，重复执行只会重新解压 Electron 并复制原生模块。`pack:linux:loong64` 内部已包含 `npm run build`，所以不需要单独编译；若只想重新编译源码，可单独运行 `npm run build`（注意它会清空 `build/` 目录）。
+
+产物位于 `build/`：
+
+- `lx-music-desktop-<version>-loong64.tar.xz`
+- `lx-music-desktop_<version>_loong64.deb`
+- `lx-music-desktop_<version>_loong64.AppImage`
+
+### 原生模块说明
+
+`better-sqlite3` 的 loong64 原生模块已随本分支提供在 `build-config/lib/better_sqlite3_linux-loong64.node`，打包时会自动替换到 `node_modules/better-sqlite3/build/Release/`。若该文件或对应 Electron 版本需要重新编译：
+
+```bash
+cd node_modules/better-sqlite3
+../.bin/node-gyp rebuild --release --target=43.7.7 --dist-url=https://electronjs.org/headers
+cp build/Release/better_sqlite3.node ../../build-config/lib/better_sqlite3_linux-loong64.node
+cd ../..
+```
+
+可用 `file build-config/lib/better_sqlite3_linux-loong64.node` 确认结果包含 `LoongArch`。
+
+### 单独生成某种包
+
+```bash
+npm run pack:linux:tar:loong64      # 仅 tar.xz
+npm run pack:linux:deb:loong64      # 仅 deb（需 dpkg-deb）
+npm run pack:linux:appImage:loong64 # 仅 AppImage
+```
+
+后两个脚本依赖 tar 步骤产生的 `build/linux-loong64-unpacked` 目录，所以至少先成功执行一次 `npm run pack:linux:tar:loong64`。AppImage 步骤使用 [loong64/appimagetool](https://github.com/loong64/appimagetool) 的 loongarch64 版工具（electron-builder 官方的 `appimage-tools-runtime` 不含 `runtime-loong64`），工具会缓存到 `~/.cache/lx-music-loong64`；其它 loong64 打包脚本已内置 Electron 镜像与 `@electron/get` 代理开关。
+
+### 验证产物
+
+```bash
+file build/linux-loong64-unpacked/lx-music-desktop
+dpkg-deb -I build/lx-music-desktop_*_loong64.deb | grep Architecture
+build/lx-music-desktop_*_loong64.AppImage --appimage-extract-and-run --no-sandbox
+```
+
+最后一条会启动应用（无 FUSE 环境也能运行），验证播放后按 Ctrl+C 退出即可。
+
 ## 说明
 
 所用技术栈：

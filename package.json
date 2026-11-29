@@ -28,6 +28,11 @@
     "pack:linux:deb:armv7l": "node build-config/build-pack.js target=linux arch=armv7l type=deb",
     "pack:linux:rpm": "node build-config/build-pack.js target=linux arch=x64 type=rpm",
     "pack:linux:pacman": "node build-config/build-pack.js target=linux arch=x64 type=pacman",
+    "pack:linux:loong64": "npm run build && npm run pack:linux:tar:loong64 && npm run pack:linux:deb:loong64 && npm run pack:linux:appImage:loong64",
+    "pack:linux:dir:loong64": "cross-env LX_BUILD_ARCH=loong64 ELECTRON_GET_USE_PROXY=true ELECTRON_MIRROR=https://github.com/darkyzhou/electron-loong64/releases/download/ electron_use_remote_checksums=1 node build-config/build-pack.js target=dir",
+    "pack:linux:deb:loong64": "node build-config/make-deb-loong64.js",
+    "pack:linux:appImage:loong64": "node build-config/make-appimage-loong64.js",
+    "pack:linux:tar:loong64": "cross-env ELECTRON_GET_USE_PROXY=true ELECTRON_MIRROR=https://github.com/darkyzhou/electron-loong64/releases/download/ electron_use_remote_checksums=1 node build-config/build-pack.js target=linux arch=loong64 type=tar.xz",
     "pack:mac": "node build-config/pack.js && npm run pack:mac:dmg && npm run pack:mac:dmg:arm64",
     "pack:mac:dmg": "node build-config/build-pack.js target=mac arch=x64 type=dmg",
     "pack:mac:dmg:arm64": "node build-config/build-pack.js target=mac arch=arm64 type=dmg",
@@ -65,7 +70,9 @@
     "lint:fix": "eslint --ext .ts,.js,.vue -f node_modules/eslint-formatter-friendly --fix src",
     "postinstall": "node build-config/postinstall.js",
     "dp": "cross-env ELECTRON_GET_USE_PROXY=true GLOBAL_AGENT_HTTPS_PROXY=http://127.0.0.1:2081 npm run pack",
-    "up": "cross-env ELECTRON_GET_USE_PROXY=true GLOBAL_AGENT_HTTPS_PROXY=http://127.0.0.1:2081 npm i"
+    "up": "cross-env ELECTRON_GET_USE_PROXY=true GLOBAL_AGENT_HTTPS_PROXY=http://127.0.0.1:2081 npm i",
+    "install:loong64": "node build-config/install-loong64.js",
+    "build:loong64": "bash build-loong64.sh"
   },
   "browserslist": [
     "Electron 22.3.0"
@@ -123,8 +130,9 @@
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
     "del": "^6.1.1",
-    "electron": "^43.8.13",
+    "electron": "43.7.7",
     "electron-builder": "^26.18.0",
+    "@loongdotjs/electron-builder": "26.15.6",
     "electron-debug": "^3.2.0",
     "electron-devtools-installer": "github:lyswhut/electron-devtools-installer#64596d615c1fc891eefd8aef1dfcb2c87aaadf03",
     "electron-to-chromium": "^1.5.495",

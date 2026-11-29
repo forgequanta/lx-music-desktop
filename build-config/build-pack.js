@@ -1,6 +1,6 @@
 /* eslint-disable no-template-curly-in-string */
 
-const builder = require('electron-builder')
+const builder = require('./electron-builder')
 const beforePack = require('./build-before-pack')
 const afterPack = require('./build-after-pack')
 
@@ -243,6 +243,13 @@ const createTarget = {
           buildOptions: { linux: ['rpm'] },
           options: linuxOptions,
         }
+      case 'tar.xz':
+      case 'tar.gz':
+        linuxOptions.artifactName = `\${productName}-\${version}-${arch}.\${ext}`
+        return {
+          buildOptions: { linux: [packageType] },
+          options: linuxOptions,
+        }
       default: throw new Error('Unknown package type: ' + packageType)
     }
   },
@@ -268,7 +275,7 @@ const createTarget = {
 /**
  *
  * @param {'win' | 'mac' | 'linux' | 'dir'} target 构建目标平台
- * @param {'x86_64' | 'x64' | 'x86' | 'arm64' | 'armv7l'} arch 包架构
+ * @param {'x86_64' | 'x64' | 'x86' | 'arm64' | 'armv7l' | 'loong64'} arch 包架构
  * @param {*} packageType 包类型
  * @param {'onTagOrDraft' | 'always' | 'never'} publishType 发布类型
  */
@@ -289,6 +296,7 @@ const build = async(target, arch, packageType, publishType) => {
     ia32: arch == 'x86' || arch == 'x86_64',
     arm64: arch == 'arm64',
     armv7l: arch == 'armv7l',
+    loong64: arch == 'loong64',
     config: { ...options, ...targetInfo.options },
   })
   // .then((result) => {

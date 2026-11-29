@@ -1,7 +1,7 @@
 // const fs = require('fs')
 // const fsPromises = require('fs').promises
 // const path = require('path')
-const { Arch } = require('electron-builder')
+const { Arch } = require('./electron-builder')
 // const nodeAbi = require('node-abi')
 const { beforePack, copyLib } = require('./deps')
 
@@ -29,6 +29,7 @@ const archMap = {
   [Arch.ia32]: 'ia32',
   [Arch.arm64]: 'arm64',
   [Arch.armv7l]: 'arm',
+  [Arch.loong64]: 'loong64',
 }
 module.exports = async(context) => {
   await beforePack()
